@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:portfolio/core/theme/portfolio_colors.dart';
@@ -104,6 +105,16 @@ void main() {
   });
 
   group('PortfolioTypography & PortfolioMotion', () {
+    test('Geist variable font assets are bundled', () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+
+      final sans = await rootBundle.load('assets/fonts/Geist-Variable.ttf');
+      final mono = await rootBundle.load('assets/fonts/GeistMono-Variable.ttf');
+
+      expect(sans.lengthInBytes, greaterThan(0));
+      expect(mono.lengthInBytes, greaterThan(0));
+    });
+
     test('typography helpers use Geist / Geist Mono and tabular figures', () {
       final eyebrow = PortfolioTypography.eyebrow(PortfolioColors.dark);
       final stat = PortfolioTypography.statValue(PortfolioColors.dark);

@@ -5,9 +5,9 @@ import 'portfolio_colors.dart';
 /// `Geist`, `Geist Mono`, and editorial serif usage in `app/layout.tsx`,
 /// `app/globals.css`, and section components.
 ///
-/// No external font package is required yet: families cleanly fall back to
-/// platform sans/mono until we decide whether to bundle Geist TTFs or add
-/// `google_fonts`.
+/// Geist and Geist Mono are bundled as variable TTFs in `assets/fonts/` and
+/// registered in `pubspec.yaml` (same families as `next/font/google` on the
+/// website). Fallbacks only apply if a platform cannot resolve the family.
 abstract final class PortfolioTypography {
   static const String sansFamily = 'Geist';
   static const String monoFamily = 'Geist Mono';

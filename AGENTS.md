@@ -17,8 +17,15 @@ Theme files:
 * `lib/core/theme/portfolio_colors.dart` — palette and light/dark semantic colors
 * `lib/core/theme/portfolio_tokens.dart` — radius, spacing, widths, breakpoints
 * `lib/core/theme/portfolio_typography.dart` — Geist, Geist Mono, and serif styles
+* `assets/fonts/` — bundled Geist / Geist Mono variable TTFs (registered in `pubspec.yaml`; no `google_fonts`)
 * `lib/core/theme/portfolio_motion.dart` — curves, durations, and springs
 * `lib/core/theme/portfolio_theme.dart` — `ThemeData` for both brightnesses
+
+Shared UI primitives (Flutter stand-ins for shadcn/section chrome — not npm ports):
+
+* `lib/shared/widgets/dashed_border.dart` — dashed rounded border painter
+* `lib/shared/widgets/dashed_card.dart` — card shell with hover/press border
+* `lib/shared/widgets/section_heading.dart` — eyebrow / accent title / description
 
 Read those files before inventing a color, radius, text style, or duration.
 
