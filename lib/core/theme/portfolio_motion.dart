@@ -16,7 +16,16 @@ abstract final class PortfolioMotion {
   static const Duration heroRiseBaseDelay = Duration(milliseconds: 100);
   static const Duration heroRiseStepDelay = Duration(milliseconds: 90);
 
+  /// `translateY(16px)` / `blur(6px)` from `@keyframes hero-rise` in `globals.css`.
+  static const double heroRiseOffset = 16;
+  static const double heroRiseBlur = 6;
+
   static const Duration fadeUpDuration = Duration(milliseconds: 550);
+
+  /// Activity-block entrance in `hero.tsx` (`y: 24`, `blur(6px)`).
+  static const double fadeUpOffset = 24;
+  static const double fadeUpBlur = 6;
+
   static const Duration staggerItemDuration = Duration(milliseconds: 500);
   static const Duration staggerDelay = Duration(milliseconds: 60);
   static const Duration staggerChildrenInterval = Duration(milliseconds: 100);
@@ -30,7 +39,11 @@ abstract final class PortfolioMotion {
   static const Duration tooltipDuration = Duration(milliseconds: 140);
   static const Duration clockTickDuration = Duration(milliseconds: 450);
   static const Duration analyticsCountUpDuration = Duration(milliseconds: 700);
+
+  /// `.blink` period in `globals.css`. Opacity drops twice inside one cycle
+  /// (at 25% and 75%), so two caret flashes per second.
   static const Duration cursorBlinkPeriod = Duration(seconds: 1);
+  static const int cursorBlinkFlashesPerPeriod = 2;
 
   // Typewriter timings (`components/sections/rotate.tsx`)
   static const Duration typeCharDelay = Duration(milliseconds: 70);

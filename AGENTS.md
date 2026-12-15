@@ -61,7 +61,7 @@ Standalone screen:
 
 Do not remove or reorder sections or screens without approval.
 
-The app entry is still the Flutter starter in `lib/main.dart`. Wire `PortfolioTheme` in when a screen is actually being built. Do not scaffold the whole page in one pass.
+`lib/main.dart` mounts `PortfolioTheme`, starts in dark mode, and shows a blank `Scaffold`. Build the first real section on that scaffold. Do not scaffold the whole page in one pass.
 
 ---
 

@@ -116,6 +116,12 @@ void main() {
 
     test('motion constants expose non-zero durations and positive springs', () {
       expect(PortfolioMotion.heroRiseDuration, const Duration(milliseconds: 600));
+      expect(PortfolioMotion.heroRiseOffset, 16);
+      expect(PortfolioMotion.heroRiseBlur, 6);
+      expect(PortfolioMotion.fadeUpOffset, 24);
+      expect(PortfolioMotion.fadeUpBlur, 6);
+      expect(PortfolioMotion.cursorBlinkPeriod, const Duration(seconds: 1));
+      expect(PortfolioMotion.cursorBlinkFlashesPerPeriod, 2);
       expect(PortfolioMotion.springPanel.stiffness, 420);
       expect(PortfolioMotion.springPress.damping, 30);
     });
