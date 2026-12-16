@@ -68,7 +68,16 @@ Standalone screen:
 
 Do not remove or reorder sections or screens without approval.
 
-`lib/main.dart` mounts `PortfolioTheme`, starts in dark mode, and shows a blank `Scaffold`. Build the first real section on that scaffold. Do not scaffold the whole page in one pass.
+`lib/main.dart` mounts `PortfolioTheme`, starts in dark mode, and shows `PortfolioHomePage` (navigation chrome + section placeholders). Replace placeholders with real sections one at a time. Do not scaffold the whole page in one pass.
+
+Navigation files:
+
+* `lib/core/data/nav_links.dart` — section ids, labels, icons, social URLs
+* `lib/features/navigation/portfolio_navigation.dart` — top bar + mobile pill
+* `lib/features/home/portfolio_home_page.dart` — scroll shell + scroll-spy
+* `lib/shared/widgets/corner_brackets.dart` — corner-tick motif
+
+Still deferred on nav: theme toggle, `/analytics` route, launching social URLs.
 
 ---
 

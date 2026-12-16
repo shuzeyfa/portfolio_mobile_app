@@ -2,11 +2,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:portfolio/core/theme/portfolio_colors.dart';
+import 'package:portfolio/features/home/portfolio_home_page.dart';
+import 'package:portfolio/features/navigation/portfolio_navigation.dart';
 import 'package:portfolio/main.dart';
 
 void main() {
-  testWidgets('home is a blank scaffold in the dark theme', (WidgetTester tester) async {
+  testWidgets('home uses the dark theme with navigation chrome', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(const PortfolioApp());
+    await tester.pumpAndSettle();
 
     final context = tester.element(find.byType(Scaffold));
     final theme = Theme.of(context);
@@ -14,6 +19,8 @@ void main() {
     expect(theme.brightness, Brightness.dark);
     expect(theme.scaffoldBackgroundColor, PortfolioColors.dark.background);
     expect(theme.extension<PortfolioColors>(), PortfolioColors.dark);
+    expect(find.byType(PortfolioHomePage), findsOneWidget);
+    expect(find.byType(PortfolioNavigation), findsOneWidget);
     expect(find.byType(AppBar), findsNothing);
     expect(find.byType(FloatingActionButton), findsNothing);
   });
