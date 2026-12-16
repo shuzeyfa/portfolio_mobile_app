@@ -5,6 +5,9 @@ import 'package:portfolio/core/theme/portfolio_tokens.dart';
 
 /// Four L-shaped corner ticks used on scrolled nav, featured projects, clock
 /// pill, and analytics — matches the motif in `navigation.tsx`.
+///
+/// Each tick fades and scales around its own corner (CSS `scale-50` on the
+/// individually positioned spans) rather than the group scaling from center.
 class CornerBrackets extends StatelessWidget {
   const CornerBrackets({
     super.key,
@@ -23,31 +26,22 @@ class CornerBrackets extends StatelessWidget {
         color ?? context.portfolioColors.mutedForeground.withValues(alpha: 0.7);
 
     return IgnorePointer(
-      child: AnimatedOpacity(
-        opacity: visible ? 1 : 0,
-        duration: PortfolioMotion.borderTransition,
-        curve: PortfolioMotion.standardEase,
-        child: AnimatedScale(
-          scale: visible ? 1 : 0.5,
-          duration: PortfolioMotion.borderTransition,
-          curve: PortfolioMotion.standardEase,
-          child: Stack(
-            children: [
-              _Tick(alignment: Alignment.topLeft, size: size, color: tickColor),
-              _Tick(alignment: Alignment.topRight, size: size, color: tickColor),
-              _Tick(
-                alignment: Alignment.bottomLeft,
-                size: size,
-                color: tickColor,
-              ),
-              _Tick(
-                alignment: Alignment.bottomRight,
-                size: size,
-                color: tickColor,
-              ),
-            ],
-          ),
-        ),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          for (final alignment in const [
+            Alignment.topLeft,
+            Alignment.topRight,
+            Alignment.bottomLeft,
+            Alignment.bottomRight,
+          ])
+            _Tick(
+              alignment: alignment,
+              size: size,
+              color: tickColor,
+              visible: visible,
+            ),
+        ],
       ),
     );
   }
@@ -58,33 +52,49 @@ class _Tick extends StatelessWidget {
     required this.alignment,
     required this.size,
     required this.color,
+    required this.visible,
   });
 
   final Alignment alignment;
   final double size;
   final Color color;
+  final bool visible;
 
   @override
   Widget build(BuildContext context) {
     final left = alignment.x < 0;
     final top = alignment.y < 0;
     const width = PortfolioTokens.borderWidth;
+    final duration = PortfolioMotion.effectiveDuration(
+      context,
+      PortfolioMotion.borderTransition,
+    );
 
     return Positioned(
       left: left ? -width : null,
       right: left ? null : -width,
       top: top ? -width : null,
       bottom: top ? null : -width,
-      child: SizedBox(
-        width: size,
-        height: size,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            border: Border(
-              left: left ? BorderSide(color: color) : BorderSide.none,
-              right: left ? BorderSide.none : BorderSide(color: color),
-              top: top ? BorderSide(color: color) : BorderSide.none,
-              bottom: top ? BorderSide.none : BorderSide(color: color),
+      child: AnimatedOpacity(
+        opacity: visible ? 1 : 0,
+        duration: duration,
+        curve: PortfolioMotion.standardEase,
+        child: AnimatedScale(
+          scale: visible ? 1 : 0.5,
+          duration: duration,
+          curve: PortfolioMotion.standardEase,
+          child: SizedBox(
+            width: size,
+            height: size,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border(
+                  left: left ? BorderSide(color: color) : BorderSide.none,
+                  right: left ? BorderSide.none : BorderSide(color: color),
+                  top: top ? BorderSide(color: color) : BorderSide.none,
+                  bottom: top ? BorderSide.none : BorderSide(color: color),
+                ),
+              ),
             ),
           ),
         ),

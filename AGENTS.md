@@ -19,6 +19,7 @@ Theme files:
 * `lib/core/theme/portfolio_typography.dart` — Geist, Geist Mono, and serif styles
 * `assets/fonts/` — bundled Geist / Geist Mono variable TTFs (registered in `pubspec.yaml`; no `google_fonts`)
 * `lib/core/theme/portfolio_motion.dart` — curves, durations, and springs
+* `lib/core/theme/portfolio_density.dart` — desktop 0.8 rem density rule (`context.rem(...)`) ported from `globals.css`
 * `lib/core/theme/portfolio_theme.dart` — `ThemeData` for both brightnesses
 
 Shared UI primitives (Flutter stand-ins for shadcn/section chrome — not npm ports):
@@ -26,6 +27,8 @@ Shared UI primitives (Flutter stand-ins for shadcn/section chrome — not npm po
 * `lib/shared/widgets/dashed_border.dart` — dashed rounded border painter
 * `lib/shared/widgets/dashed_card.dart` — card shell with hover/press border
 * `lib/shared/widgets/section_heading.dart` — eyebrow / accent title / description
+* `lib/shared/widgets/theme_reveal_layer.dart` — bottom-up theme wipe (beUI `ThemeToggle` port)
+* `lib/shared/widgets/icon_swap.dart` — blur/scale icon swap (beUI `ActionSwapIcon` port)
 
 Read those files before inventing a color, radius, text style, or duration.
 
@@ -77,7 +80,9 @@ Navigation files:
 * `lib/features/home/portfolio_home_page.dart` — scroll shell + scroll-spy
 * `lib/shared/widgets/corner_brackets.dart` — corner-tick motif
 
-Still deferred on nav: theme toggle, `/analytics` route, launching social URLs.
+Navigation controls are implemented: app-level theme toggle, external analytics link (to deployed `/analytics` until its Flutter screen lands), and external social links.
+
+Theme switching mirrors the site's beUI `ThemeToggle` (`rectangle`, `bottom-up`): `ThemeRevealLayer` in `lib/main.dart` snapshots the outgoing frame, flips the theme, and clips the snapshot away from the bottom up over 400ms `ease-out`. `MaterialApp.themeAnimationDuration` is `Duration.zero` so the revealed band shows the final theme rather than a color lerp. Reduced motion flips instantly.
 
 ---
 
@@ -168,6 +173,7 @@ Prefer:
 
 * `PortfolioColors`, including `context.portfolioColors` once the theme extension is mounted
 * `PortfolioTokens` for radius, spacing, and layout widths
+* `context.rem(...)` for CSS rem-derived sizes and spacing (0.8× on ≥1024px)
 * `PortfolioTypography` and `Theme.of(context).textTheme`
 * `ThemeData` from `PortfolioTheme`
 

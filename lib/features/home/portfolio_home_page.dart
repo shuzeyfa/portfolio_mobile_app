@@ -11,7 +11,14 @@ import 'package:portfolio/features/navigation/portfolio_navigation.dart';
 /// Real section bodies land in later steps. Placeholders keep scroll-spy and
 /// scroll-to working so Navigation can be verified on its own.
 class PortfolioHomePage extends StatefulWidget {
-  const PortfolioHomePage({super.key});
+  const PortfolioHomePage({
+    super.key,
+    required this.isDark,
+    required this.onToggleTheme,
+  });
+
+  final bool isDark;
+  final VoidCallback onToggleTheme;
 
   @override
   State<PortfolioHomePage> createState() => _PortfolioHomePageState();
@@ -129,6 +136,8 @@ class _PortfolioHomePageState extends State<PortfolioHomePage> {
           PortfolioNavigation(
             activeSectionId: _activeSectionId,
             scrolled: _scrolled,
+            isDark: widget.isDark,
+            onToggleTheme: widget.onToggleTheme,
             onNavigate: _navigateTo,
           ),
         ],
@@ -138,11 +147,7 @@ class _PortfolioHomePageState extends State<PortfolioHomePage> {
 }
 
 class _SectionPlaceholder extends StatelessWidget {
-  const _SectionPlaceholder({
-    super.key,
-    required this.id,
-    required this.name,
-  });
+  const _SectionPlaceholder({super.key, required this.id, required this.name});
 
   final String id;
   final String name;
@@ -166,9 +171,8 @@ class _SectionPlaceholder extends StatelessWidget {
             const SizedBox(height: PortfolioTokens.space3),
             Text(
               '#$id',
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    color: colors.foreground,
-                  ),
+              style: Theme.of(context).textTheme.headlineMedium
+                  ?.copyWith(color: colors.foreground),
             ),
             const SizedBox(height: PortfolioTokens.space2),
             Text(

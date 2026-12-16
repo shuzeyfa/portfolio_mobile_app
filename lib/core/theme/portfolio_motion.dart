@@ -32,6 +32,20 @@ abstract final class PortfolioMotion {
 
   static const Duration hoverTransition = Duration(milliseconds: 200);
   static const Duration borderTransition = Duration(milliseconds: 300);
+
+  /// beUI `ThemeToggle` rectangle reveal (`variant="rectangle"`,
+  /// `start="bottom-up"` in `components/motion/theme-toggle.tsx`): the new
+  /// theme wipes in from the bottom edge over 400ms CSS `ease-out`, which is
+  /// exactly `Curves.easeOut` (cubic-bezier(0, 0, 0.58, 1)).
+  static const Duration themeRevealDuration = Duration(milliseconds: 400);
+  static const Curve themeRevealCurve = Curves.easeOut;
+
+  /// beUI `ActionSwapIcon` blur swap used by the theme toggle icon: 200ms CSS
+  /// `ease-in-out`, scale 0.25→1, blur 8px→0.
+  static const Duration iconSwapDuration = Duration(milliseconds: 200);
+  static const Curve iconSwapCurve = Curves.easeInOut;
+  static const double iconSwapBlur = 8;
+  static const double iconSwapStartScale = 0.25;
   static const Duration drawerDuration = Duration(milliseconds: 340);
   static const Duration backdropDuration = Duration(milliseconds: 240);
   static const Duration tabPanelDuration = Duration(milliseconds: 250);
