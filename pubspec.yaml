@@ -59,6 +59,9 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  assets:
+    - assets/images/projects/
+
   # Bundled locally (no google_fonts). Same families as next/font/google in
   # huzeyfa/app/layout.tsx. Variable TTFs cover weights 100–900.
   fonts:

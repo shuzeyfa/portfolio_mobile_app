@@ -51,6 +51,13 @@ Map<String, Object?> codeforcesPayload() => {
   'streak': 3,
   'rating': 1300,
   'peakRating': 1310,
+  'rank': 'Pupil',
+  'difficulty': {'easy': 392, 'medium': 156, 'hard': 72},
+  'progress': [
+    {'year': '2024', 'problems': 225},
+    {'year': '2025', 'problems': 496},
+    {'year': '2026', 'problems': 640},
+  ],
   'days': sampleDays(),
 };
 
@@ -58,6 +65,7 @@ Map<String, Object?> leetcodePayload() => {
   'solved': 345,
   'streak': 5,
   'ranking': 123456,
+  'difficulty': {'easy': 100, 'medium': 213, 'hard': 25},
   'days': sampleDays(),
 };
 

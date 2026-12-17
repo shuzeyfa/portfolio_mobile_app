@@ -14,6 +14,7 @@ class DashedCard extends StatefulWidget {
     super.key,
     required this.child,
     this.onTap,
+    this.onHoverChanged,
     this.padding,
     this.clipBehavior = Clip.antiAlias,
     this.backgroundColor,
@@ -21,6 +22,10 @@ class DashedCard extends StatefulWidget {
 
   final Widget child;
   final VoidCallback? onTap;
+
+  /// Notifies a parent that needs to react to hover (e.g. a card whose child
+  /// chrome colorizes alongside the border).
+  final ValueChanged<bool>? onHoverChanged;
   final EdgeInsetsGeometry? padding;
   final Clip clipBehavior;
 
@@ -36,6 +41,12 @@ class _DashedCardState extends State<DashedCard> {
   bool _pressed = false;
 
   bool get _active => _hovered || _pressed;
+
+  void _setHovered(bool value) {
+    if (_hovered == value) return;
+    setState(() => _hovered = value);
+    widget.onHoverChanged?.call(value);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -62,8 +73,8 @@ class _DashedCardState extends State<DashedCard> {
 
     if (widget.onTap == null) {
       return MouseRegion(
-        onEnter: (_) => setState(() => _hovered = true),
-        onExit: (_) => setState(() => _hovered = false),
+        onEnter: (_) => _setHovered(true),
+        onExit: (_) => _setHovered(false),
         child: content,
       );
     }

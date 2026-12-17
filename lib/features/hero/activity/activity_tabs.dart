@@ -74,73 +74,92 @@ class _ActivityTabsState extends State<ActivityTabs> {
     }
     final activeIndex = _tabs.indexWhere((t) => t.platform == _active);
 
+    final totalWidth =
+        widths.fold<double>(0, (sum, width) => sum + width) + padding * 2;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Center(
+          // The site's `inline-flex` tablist can be wider than the narrow
+          // content column (e.g. 342px on a 360px phone); it simply centres
+          // and overflows into the page gutters. OverflowBox reproduces that
+          // without Flutter's Row overflow assertion.
           child: SizedBox(
             height: tabHeight + padding * 2,
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: colors.muted.withValues(alpha: 0.5),
-                      borderRadius: BorderRadius.circular(
-                        rem(PortfolioTokens.radius),
+            child: OverflowBox(
+              maxWidth: double.infinity,
+              alignment: Alignment.center,
+              child: SizedBox(
+                width: totalWidth,
+                height: tabHeight + padding * 2,
+                child: Stack(
+                  children: [
+                  Positioned.fill(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: colors.muted.withValues(alpha: 0.5),
+                        borderRadius: BorderRadius.circular(
+                          rem(PortfolioTokens.radius),
+                        ),
+                        border: Border.all(color: colors.border),
                       ),
-                      border: Border.all(color: colors.border),
                     ),
                   ),
-                ),
-                AnimatedPositioned(
-                  duration: PortfolioMotion.effectiveDuration(
-                    context,
-                    const Duration(milliseconds: 250),
-                  ),
-                  curve: PortfolioMotion.easeOut,
-                  left: indicatorLeft,
-                  top: padding,
-                  width: widths[activeIndex],
-                  height: tabHeight,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: colors.background,
-                      borderRadius: BorderRadius.circular(
-                        rem(PortfolioTokens.radius),
+                  AnimatedPositioned(
+                    duration: PortfolioMotion.effectiveDuration(
+                      context,
+                      const Duration(milliseconds: 250),
+                    ),
+                    curve: PortfolioMotion.easeOut,
+                    left: indicatorLeft,
+                    top: padding,
+                    width: widths[activeIndex],
+                    height: tabHeight,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: colors.background,
+                        borderRadius: BorderRadius.circular(
+                          rem(PortfolioTokens.radius),
+                        ),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Color.fromRGBO(0, 0, 0, 0.1),
+                            offset: Offset(0, 1),
+                            blurRadius: 3,
+                            spreadRadius: 0,
+                          ),
+                          BoxShadow(
+                            color: Color.fromRGBO(0, 0, 0, 0.1),
+                            offset: Offset(0, 1),
+                            blurRadius: 2,
+                            spreadRadius: -1,
+                          ),
+                        ],
                       ),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Color.fromRGBO(0, 0, 0, 0.1),
-                          offset: Offset(0, 1),
-                          blurRadius: 3,
-                          spreadRadius: 0,
-                        ),
-                        BoxShadow(
-                          color: Color.fromRGBO(0, 0, 0, 0.1),
-                          offset: Offset(0, 1),
-                          blurRadius: 2,
-                          spreadRadius: -1,
-                        ),
+                    ),
+                  ),
+                  Positioned(
+                    left: padding,
+                    top: padding,
+                    child: Row(
+                      children: [
+                        for (var i = 0; i < _tabs.length; i++)
+                          _TabButton(
+                            label: _tabs[i].label,
+                            icon: _tabs[i].icon,
+                            width: widths[i],
+                            height: tabHeight,
+                            selected: _tabs[i].platform == _active,
+                            onTap: () =>
+                                setState(() => _active = _tabs[i].platform),
+                          ),
                       ],
                     ),
                   ),
-                ),
-                Row(
-                  children: [
-                    for (var i = 0; i < _tabs.length; i++)
-                      _TabButton(
-                        label: _tabs[i].label,
-                        icon: _tabs[i].icon,
-                        width: widths[i],
-                        height: tabHeight,
-                        selected: _tabs[i].platform == _active,
-                        onTap: () =>
-                            setState(() => _active = _tabs[i].platform),
-                      ),
                   ],
                 ),
-              ],
+              ),
             ),
           ),
         ),

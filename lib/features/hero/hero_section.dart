@@ -668,8 +668,11 @@ class _HeroStats extends StatelessWidget {
       constraints: BoxConstraints(maxWidth: rem(PortfolioTokens.maxWidth2xl)),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final itemWidth =
-              (constraints.maxWidth - gap * (columns - 1)) / columns;
+          final itemWidth = PortfolioTokens.gridCellWidth(
+            maxWidth: constraints.maxWidth,
+            gap: gap,
+            columns: columns,
+          );
 
           return Wrap(
             spacing: gap,

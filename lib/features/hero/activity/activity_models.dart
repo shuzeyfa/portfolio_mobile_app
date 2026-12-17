@@ -22,6 +22,28 @@ class HeatDay {
   DateTime get utcDate => DateTime.parse('${date}T00:00:00Z');
 }
 
+/// Problems solved by difficulty, per platform (`Difficulty` in
+/// `lib/coding-stats.ts`).
+class DifficultyBreakdown {
+  const DifficultyBreakdown({
+    required this.easy,
+    required this.medium,
+    required this.hard,
+  });
+
+  final int easy;
+  final int medium;
+  final int hard;
+}
+
+/// One point of the cumulative Codeforces progress chart.
+class YearProgress {
+  const YearProgress({required this.year, required this.problems});
+
+  final String year;
+  final int problems;
+}
+
 /// Normalized payload for one platform.
 class PlatformActivity {
   const PlatformActivity({
@@ -32,6 +54,9 @@ class PlatformActivity {
     this.ranking,
     this.rating,
     this.peakRating,
+    this.rank,
+    this.difficulty,
+    this.progress,
   });
 
   final List<HeatDay> days;
@@ -49,6 +74,16 @@ class PlatformActivity {
 
   /// Best-ever Codeforces rating (the hero's "Peak CF Rating").
   final int? peakRating;
+
+  /// Peak rank title-cased (Codeforces), e.g. "Pupil".
+  final String? rank;
+
+  /// Codeforces maps problems to easy/medium/hard by rating; LeetCode by its
+  /// own labels.
+  final DifficultyBreakdown? difficulty;
+
+  /// Cumulative Codeforces problems solved, by ascending year.
+  final List<YearProgress>? progress;
 }
 
 class ActivityFormatException implements Exception {
@@ -72,6 +107,28 @@ int? _readOptionalInt(Object? value) {
   if (value == null) return null;
   final parsed = value is num ? value.toInt() : int.tryParse('$value');
   return parsed == null || parsed < 0 ? null : parsed;
+}
+
+DifficultyBreakdown? _readDifficulty(Object? value) {
+  if (value is! Map) return null;
+  return DifficultyBreakdown(
+    easy: _readOptionalInt(value['easy']) ?? 0,
+    medium: _readOptionalInt(value['medium']) ?? 0,
+    hard: _readOptionalInt(value['hard']) ?? 0,
+  );
+}
+
+List<YearProgress>? _readProgress(Object? value) {
+  if (value is! List) return null;
+  final entries = <YearProgress>[];
+  for (final entry in value) {
+    if (entry is! Map) continue;
+    final year = entry['year'];
+    final problems = entry['problems'];
+    if (year is! String || problems is! num) continue;
+    entries.add(YearProgress(year: year, problems: problems.toInt()));
+  }
+  return entries;
 }
 
 List<HeatDay> _readDays(Object? value) {
@@ -120,6 +177,9 @@ PlatformActivity parsePlatformActivity(
         solved: _readInt(payload['solved']),
         rating: _readOptionalInt(payload['rating']),
         peakRating: _readOptionalInt(payload['peakRating']),
+        rank: payload['rank'] is String ? payload['rank'] as String : null,
+        difficulty: _readDifficulty(payload['difficulty']),
+        progress: _readProgress(payload['progress']),
       );
     case ActivityPlatform.leetcode:
       return PlatformActivity(
@@ -127,6 +187,7 @@ PlatformActivity parsePlatformActivity(
         streak: _readInt(payload['streak']),
         solved: _readInt(payload['solved']),
         ranking: _readOptionalInt(payload['ranking']),
+        difficulty: _readDifficulty(payload['difficulty']),
       );
   }
 }

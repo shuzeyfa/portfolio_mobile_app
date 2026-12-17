@@ -19,9 +19,13 @@ abstract final class PortfolioTokens {
   );
 
   /// Dashed border defaults shared across cards and architectural surfaces.
+  ///
+  /// Tailwind's `border-dashed` is CSS `dashed`: the browser draws roughly 3px
+  /// dashes with ~2px gaps at 1px border-width (a 5px period). Measured off the
+  /// deployed site's computed border — finer than the earlier 4/4 guess.
   static const double borderWidth = 1.0;
-  static const double dashLength = 4.0;
-  static const double dashGap = 4.0;
+  static const double dashLength = 3.0;
+  static const double dashGap = 2.0;
 
   /// Corner-bracket accent motif size (`h-2.5 w-2.5` = 10px, clock = 6px).
   static const double cornerTickSize = 10.0;
@@ -58,4 +62,18 @@ abstract final class PortfolioTokens {
   static const double navHeightRest = 64.0;
   static const double navHeightScrolled = 56.0;
   static const double navScrollOffset = 72.0;
+
+  /// Width of one cell in a fixed-column grid, clamped at zero so a transient
+  /// 0-width viewport (Android reports `Width is zero` during launch before the
+  /// surface is measured) can never produce negative box constraints.
+  static double gridCellWidth({
+    required double maxWidth,
+    required double gap,
+    required int columns,
+  }) {
+    if (columns <= 0 || !maxWidth.isFinite || maxWidth <= 0) return 0;
+    final available = maxWidth - gap * (columns - 1);
+    if (available <= 0) return 0;
+    return available / columns;
+  }
 }

@@ -4,9 +4,12 @@ import 'package:portfolio/core/theme/portfolio_colors.dart';
 import 'package:portfolio/core/theme/portfolio_motion.dart';
 import 'package:portfolio/core/theme/portfolio_tokens.dart';
 import 'package:portfolio/core/theme/portfolio_typography.dart';
+import 'package:portfolio/features/cp/cp_section.dart';
 import 'package:portfolio/features/hero/activity/activity_repository.dart';
 import 'package:portfolio/features/hero/hero_section.dart';
 import 'package:portfolio/features/hero/widgets/live_clock.dart';
+import 'package:portfolio/features/projects/projects_section.dart';
+import 'package:portfolio/features/skills/skills_section.dart';
 import 'package:portfolio/features/navigation/portfolio_navigation.dart';
 import 'package:portfolio/shared/widgets/radiant_lines.dart';
 
@@ -34,6 +37,11 @@ class PortfolioHomePage extends StatefulWidget {
 
 class _PortfolioHomePageState extends State<PortfolioHomePage> {
   final ScrollController _scrollController = ScrollController();
+
+  /// One loader shared by the hero stats, activity tabs, and CP section, so
+  /// each `/api/*` endpoint is fetched once (the site's `loadOnce` dedupe).
+  late final ActivityRepository _repository =
+      widget.activityRepository ?? ActivityRepository();
   final Map<String, GlobalKey> _sectionKeys = {
     for (final link in NavLinks.primary) link.id: GlobalKey(),
   };
@@ -140,18 +148,25 @@ class _PortfolioHomePageState extends State<PortfolioHomePage> {
             slivers: [
               for (final link in NavLinks.primary)
                 SliverToBoxAdapter(
-                  child: link.id == 'hero'
-                      ? HeroSection(
-                          key: _sectionKeys[link.id],
-                          onContactPressed: () => _navigateTo('contact'),
-                          scrollController: _scrollController,
-                          repository: widget.activityRepository,
-                        )
-                      : _SectionPlaceholder(
-                          key: _sectionKeys[link.id],
-                          id: link.id,
-                          name: link.name,
-                        ),
+                  child: switch (link.id) {
+                    'hero' => HeroSection(
+                      key: _sectionKeys[link.id],
+                      onContactPressed: () => _navigateTo('contact'),
+                      scrollController: _scrollController,
+                      repository: _repository,
+                    ),
+                    'skills' => SkillsSection(key: _sectionKeys[link.id]),
+                    'projects' => ProjectsSection(key: _sectionKeys[link.id]),
+                    'cp' => CpSection(
+                      key: _sectionKeys[link.id],
+                      repository: _repository,
+                    ),
+                    _ => _SectionPlaceholder(
+                      key: _sectionKeys[link.id],
+                      id: link.id,
+                      name: link.name,
+                    ),
+                  },
                 ),
               // Clearance so the last section can clear the mobile pill.
               const SliverToBoxAdapter(

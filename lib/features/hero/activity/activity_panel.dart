@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:portfolio/core/data/site_info.dart';
+import 'package:portfolio/core/format/number_format.dart';
 import 'package:portfolio/core/theme/portfolio_colors.dart';
 import 'package:portfolio/core/theme/portfolio_motion.dart';
 import 'package:portfolio/core/theme/portfolio_tokens.dart';
@@ -315,15 +316,4 @@ class _SkeletonState extends State<_Skeleton>
       ),
     );
   }
-}
-
-/// `toLocaleString()`-style grouping for the header counts.
-String formatCount(int value) {
-  final digits = value.toString();
-  final buffer = StringBuffer();
-  for (var i = 0; i < digits.length; i++) {
-    if (i > 0 && (digits.length - i) % 3 == 0) buffer.write(',');
-    buffer.write(digits[i]);
-  }
-  return buffer.toString();
 }

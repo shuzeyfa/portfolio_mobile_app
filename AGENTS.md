@@ -88,7 +88,31 @@ Hero files:
 * `lib/features/hero/widgets/live_clock.dart` — fixed Addis Ababa clock (split-flap digits)
 * `lib/features/hero/activity/` — recent-activity block: tabs, panels, heatmap, models
 * `lib/shared/widgets/rise_in.dart` — `.hero-rise` entrance
+* `lib/shared/widgets/reveal_in_view.dart` — scroll-triggered fade-up reveal (`whileInView` presets)
 * `lib/shared/widgets/radiant_lines.dart` — global hyperspace starfield background
+
+Skills files:
+
+* `lib/core/data/skills_data.dart` — categories, skill lists, brand accents
+* `lib/features/skills/skills_section.dart` — heading, category cards, chips, closing note
+
+Projects files:
+
+* `lib/core/data/projects_data.dart` — all 8 projects (5 featured + 3 secondary), copy/links/tags from `projects.tsx`
+* `lib/features/projects/projects_section.dart` — featured cards (alternating image, corner brackets, shadow), More Projects grid, GitHub button
+* `assets/images/projects/` — project screenshots copied from the Next `public/` (registered in `pubspec.yaml`)
+
+Competitive Programming files:
+
+* `lib/features/cp/cp_stats.dart` — `CpStats.merge` + `CP_FALLBACK` (mirrors `useCpStats`)
+* `lib/features/cp/cp_section.dart` — stat cards, chart cards, profile buttons
+* `lib/features/cp/charts/chart_common.dart` — shared Recharts geometry/tooltip/legend pieces
+* `lib/features/cp/charts/recharts_math.dart` — `niceTicks` (recharts-scale) and `monotonePath` (d3 monotoneX)
+* `lib/features/cp/charts/difficulty_bar_chart.dart` — `BarChart` port
+* `lib/features/cp/charts/progress_line_chart.dart` — `LineChart` port
+* `lib/core/format/number_format.dart` — shared thousands grouping
+
+Charts are CustomPainter ports of the Recharts output (no chart package). Chart geometry uses raw CSS pixels like Recharts props; card/heading text and spacing use `context.rem(...)`. One `ActivityRepository` is created in `PortfolioHomePage` and shared by Hero, ActivityTabs, and CP so each `/api/*` endpoint is fetched once.
 
 Client data:
 

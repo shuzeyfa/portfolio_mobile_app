@@ -1,13 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:portfolio/core/theme/portfolio_colors.dart';
+import 'package:portfolio/core/theme/portfolio_density.dart';
 import 'package:portfolio/core/theme/portfolio_tokens.dart';
 import 'package:portfolio/core/theme/portfolio_typography.dart';
 
 /// Shared section header: mono eyebrow, title with an accent word, description.
 ///
-/// Matches `components/section-heading.tsx` layout and typography. Entrance
-/// motion (`fadeUp` / while-in-view) is intentionally deferred until sections
-/// are wired — this step is structure and tokens only.
+/// Matches `components/section-heading.tsx` layout and typography. The entrance
+/// fade-up is applied by callers via `RevealInView`, since it depends on the
+/// surrounding scroll context.
+///
+/// rem-derived values (type sizes, description size, spacing) go through
+/// `context.rem(...)` so the desktop 0.8 density matches the site.
 class SectionHeading extends StatelessWidget {
   const SectionHeading({
     super.key,
@@ -34,12 +38,13 @@ class SectionHeading extends StatelessWidget {
   /// Supporting copy under the title.
   final String? description;
 
-  /// Outer bottom gap (`mb-12` on the web).
+  /// Outer bottom gap (`mb-12` on the web), in rem-derived units.
   final double bottomSpacing;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.portfolioColors;
+    final rem = context.rem;
     final textTheme = Theme.of(context).textTheme;
     final wide =
         MediaQuery.sizeOf(context).width >= PortfolioTokens.bpSmall;
@@ -47,17 +52,17 @@ class SectionHeading extends StatelessWidget {
     final titleStyle = (wide
             ? textTheme.headlineLarge
             : textTheme.headlineMedium)
-        ?.copyWith(color: colors.foreground);
+        ?.copyWith(color: colors.foreground, fontSize: rem(wide ? 36 : 30));
 
     final descriptionStyle = (wide
-            ? textTheme.bodyLarge?.copyWith(fontSize: 18)
-            : textTheme.bodyLarge)
+            ? textTheme.bodyLarge?.copyWith(fontSize: rem(18))
+            : textTheme.bodyLarge?.copyWith(fontSize: rem(16)))
         ?.copyWith(color: colors.mutedForeground);
 
     return Padding(
-      padding: EdgeInsets.only(bottom: bottomSpacing),
+      padding: EdgeInsets.only(bottom: rem(bottomSpacing)),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: PortfolioTokens.maxWidth2xl),
+        constraints: BoxConstraints(maxWidth: rem(PortfolioTokens.maxWidth2xl)),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -65,9 +70,12 @@ class SectionHeading extends StatelessWidget {
               Text(
                 eyebrow!.toUpperCase(),
                 textAlign: TextAlign.center,
-                style: PortfolioTypography.eyebrow(colors),
+                style: PortfolioTypography.eyebrow(colors).copyWith(
+                  fontSize: rem(12),
+                  letterSpacing: rem(1.2),
+                ),
               ),
-              const SizedBox(height: PortfolioTokens.space3),
+              SizedBox(height: rem(PortfolioTokens.space3)),
             ],
             Text.rich(
               TextSpan(
@@ -84,7 +92,7 @@ class SectionHeading extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
             if (description != null) ...[
-              const SizedBox(height: PortfolioTokens.space4),
+              SizedBox(height: rem(PortfolioTokens.space4)),
               Text(
                 description!,
                 textAlign: TextAlign.center,
