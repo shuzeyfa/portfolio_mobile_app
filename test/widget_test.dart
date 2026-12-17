@@ -6,11 +6,22 @@ import 'package:portfolio/features/home/portfolio_home_page.dart';
 import 'package:portfolio/features/navigation/portfolio_navigation.dart';
 import 'package:portfolio/main.dart';
 
+import 'support/fakes.dart';
+
 void main() {
+  void disableMotion(WidgetTester tester) {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+  }
+
   testWidgets('home uses the dark theme with navigation chrome', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const PortfolioApp());
+    disableMotion(tester);
+    await tester.pumpWidget(
+      PortfolioApp(activityRepository: offlineRepository()),
+    );
     await tester.pumpAndSettle();
 
     final context = tester.element(find.byType(Scaffold));
@@ -28,7 +39,10 @@ void main() {
   testWidgets('top bar toggles between dark and light themes', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const PortfolioApp());
+    disableMotion(tester);
+    await tester.pumpWidget(
+      PortfolioApp(activityRepository: offlineRepository()),
+    );
     await tester.pumpAndSettle();
 
     expect(

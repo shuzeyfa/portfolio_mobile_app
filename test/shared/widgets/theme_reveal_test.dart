@@ -3,12 +3,17 @@ import 'package:material_ui/material_ui.dart';
 import 'package:portfolio/main.dart';
 import 'package:portfolio/shared/widgets/theme_reveal_layer.dart';
 
+import '../../support/fakes.dart';
+
 void main() {
   testWidgets('theme toggle wipes the old frame away bottom-up', (
     tester,
   ) async {
-    await tester.pumpWidget(const PortfolioApp());
-    await tester.pumpAndSettle();
+    await tester.pumpWidget(
+      PortfolioApp(activityRepository: offlineRepository()),
+    );
+    // The hero's typing loop never settles; clear the entrance instead.
+    await tester.pump(const Duration(milliseconds: 1200));
 
     final layerSize = tester.getSize(find.byType(ThemeRevealLayer));
     final state = tester.state<ThemeRevealLayerState>(
@@ -39,6 +44,9 @@ void main() {
       Theme.of(tester.element(find.byType(Scaffold))).brightness,
       Brightness.light,
     );
+
+    // Dispose the tree so the hero typing timer is cancelled.
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 
   testWidgets('reduced motion flips the theme without the reveal', (
@@ -50,7 +58,9 @@ void main() {
       tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
     );
 
-    await tester.pumpWidget(const PortfolioApp());
+    await tester.pumpWidget(
+      PortfolioApp(activityRepository: offlineRepository()),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.byIcon(Icons.light_mode_outlined));

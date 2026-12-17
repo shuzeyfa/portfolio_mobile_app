@@ -4,7 +4,11 @@ import 'package:portfolio/core/theme/portfolio_colors.dart';
 import 'package:portfolio/core/theme/portfolio_motion.dart';
 import 'package:portfolio/core/theme/portfolio_tokens.dart';
 import 'package:portfolio/core/theme/portfolio_typography.dart';
+import 'package:portfolio/features/hero/activity/activity_repository.dart';
+import 'package:portfolio/features/hero/hero_section.dart';
+import 'package:portfolio/features/hero/widgets/live_clock.dart';
 import 'package:portfolio/features/navigation/portfolio_navigation.dart';
+import 'package:portfolio/shared/widgets/radiant_lines.dart';
 
 /// Scrollable portfolio shell: navigation chrome + section placeholders.
 ///
@@ -15,10 +19,14 @@ class PortfolioHomePage extends StatefulWidget {
     super.key,
     required this.isDark,
     required this.onToggleTheme,
+    this.activityRepository,
   });
 
   final bool isDark;
   final VoidCallback onToggleTheme;
+
+  /// Injected in tests; the hero creates its own loader by default.
+  final ActivityRepository? activityRepository;
 
   @override
   State<PortfolioHomePage> createState() => _PortfolioHomePageState();
@@ -96,11 +104,17 @@ class _PortfolioHomePageState extends State<PortfolioHomePage> {
     });
 
     final reduce = PortfolioMotion.reduceMotion(context);
-    await _scrollController.animateTo(
-      target,
-      duration: reduce ? Duration.zero : PortfolioMotion.fadeUpDuration,
-      curve: PortfolioMotion.standardEase,
-    );
+    if (reduce) {
+      // `animateTo` asserts on a zero duration, which is what reduced motion
+      // asks for — jump instead.
+      _scrollController.jumpTo(target);
+    } else {
+      await _scrollController.animateTo(
+        target,
+        duration: PortfolioMotion.fadeUpDuration,
+        curve: PortfolioMotion.standardEase,
+      );
+    }
 
     if (mounted) {
       setState(() => _scrollingProgrammatically = false);
@@ -116,16 +130,28 @@ class _PortfolioHomePageState extends State<PortfolioHomePage> {
       backgroundColor: colors.background,
       body: Stack(
         children: [
+          // Global starfield: fixed behind the page, warping with scroll
+          // velocity (the site mounts it once in `app/layout.tsx`).
+          Positioned.fill(
+            child: RadiantLines(scrollController: _scrollController),
+          ),
           CustomScrollView(
             controller: _scrollController,
             slivers: [
               for (final link in NavLinks.primary)
                 SliverToBoxAdapter(
-                  child: _SectionPlaceholder(
-                    key: _sectionKeys[link.id],
-                    id: link.id,
-                    name: link.name,
-                  ),
+                  child: link.id == 'hero'
+                      ? HeroSection(
+                          key: _sectionKeys[link.id],
+                          onContactPressed: () => _navigateTo('contact'),
+                          scrollController: _scrollController,
+                          repository: widget.activityRepository,
+                        )
+                      : _SectionPlaceholder(
+                          key: _sectionKeys[link.id],
+                          id: link.id,
+                          name: link.name,
+                        ),
                 ),
               // Clearance so the last section can clear the mobile pill.
               const SliverToBoxAdapter(
@@ -133,6 +159,13 @@ class _PortfolioHomePageState extends State<PortfolioHomePage> {
               ),
             ],
           ),
+          // Fixed telemetry clock (hidden below `sm`, like the site).
+          if (MediaQuery.sizeOf(context).width >= PortfolioTokens.bpSmall)
+            const Positioned(
+              right: 24,
+              bottom: 24,
+              child: LiveClock(),
+            ),
           PortfolioNavigation(
             activeSectionId: _activeSectionId,
             scrolled: _scrolled,

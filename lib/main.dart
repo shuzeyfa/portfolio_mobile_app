@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:portfolio/core/theme/portfolio_theme.dart';
+import 'package:portfolio/features/hero/activity/activity_repository.dart';
 import 'package:portfolio/features/home/portfolio_home_page.dart';
 import 'package:portfolio/shared/widgets/theme_reveal_layer.dart';
 
@@ -8,7 +9,10 @@ void main() {
 }
 
 class PortfolioApp extends StatefulWidget {
-  const PortfolioApp({super.key});
+  const PortfolioApp({super.key, this.activityRepository});
+
+  /// Injected in tests; the app creates its own loader by default.
+  final ActivityRepository? activityRepository;
 
   @override
   State<PortfolioApp> createState() => _PortfolioAppState();
@@ -58,6 +62,7 @@ class _PortfolioAppState extends State<PortfolioApp> {
       home: PortfolioHomePage(
         isDark: _themeMode == ThemeMode.dark,
         onToggleTheme: _toggleTheme,
+        activityRepository: widget.activityRepository,
       ),
     );
   }

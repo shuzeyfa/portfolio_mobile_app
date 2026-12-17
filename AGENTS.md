@@ -80,6 +80,25 @@ Navigation files:
 * `lib/features/home/portfolio_home_page.dart` — scroll shell + scroll-spy
 * `lib/shared/widgets/corner_brackets.dart` — corner-tick motif
 
+Hero files:
+
+* `lib/features/hero/hero_section.dart` — intro layout, CTAs, live stat strip, scroll cue
+* `lib/features/hero/widgets/hero_status_badge.dart` — availability badge with ping dot
+* `lib/features/hero/widgets/role_typing.dart` — typewriter role line + blinking caret
+* `lib/features/hero/widgets/live_clock.dart` — fixed Addis Ababa clock (split-flap digits)
+* `lib/features/hero/activity/` — recent-activity block: tabs, panels, heatmap, models
+* `lib/shared/widgets/rise_in.dart` — `.hero-rise` entrance
+* `lib/shared/widgets/radiant_lines.dart` — global hyperspace starfield background
+
+Client data:
+
+* `lib/core/network/json_client.dart` — `dart:io` JSON GET client with an injectable fetcher
+* `lib/core/data/site_info.dart` — site origin, handles, profile links
+* `lib/core/data/hero_stats.dart` — fallback hero counts (`CP_FALLBACK` values)
+* `lib/features/hero/activity/activity_repository.dart` — deduped/cached loads of `/api/*`
+
+The hero stats and activity panels read the deployed `/api/{github,codeforces,leetcode}` routes. `PortfolioApp(activityRepository: …)` accepts an injected loader; tests use `test/support/fakes.dart` (`offlineRepository()` / `fakeRepository()`) so no test hits the network. Widget tests that pump the whole app disable motion (`FakeAccessibilityFeatures(disableAnimations: true)`) because the hero typing loop never settles. Android release builds need the `INTERNET` permission already declared in `android/app/src/main/AndroidManifest.xml`.
+
 Navigation controls are implemented: app-level theme toggle, external analytics link (to deployed `/analytics` until its Flutter screen lands), and external social links.
 
 Theme switching mirrors the site's beUI `ThemeToggle` (`rectangle`, `bottom-up`): `ThemeRevealLayer` in `lib/main.dart` snapshots the outgoing frame, flips the theme, and clips the snapshot away from the bottom up over 400ms `ease-out`. `MaterialApp.themeAnimationDuration` is `Duration.zero` so the revealed band shows the final theme rather than a color lerp. Reduced motion flips instantly.

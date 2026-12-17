@@ -7,58 +7,88 @@ import 'package:portfolio/features/navigation/portfolio_navigation.dart';
 import 'package:portfolio/main.dart';
 import 'package:portfolio/shared/widgets/corner_brackets.dart';
 
+import '../../support/fakes.dart';
+
 void main() {
+  // The hero's typing caret runs continuously; disabling motion keeps
+  // `pumpAndSettle` able to settle and matches the reduced-motion path.
+  void disableMotion(WidgetTester tester) {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+  }
+
   testWidgets('home mounts navigation over section placeholders', (
     tester,
   ) async {
-    await tester.pumpWidget(const PortfolioApp());
+    disableMotion(tester);
+    await tester.pumpWidget(
+      PortfolioApp(activityRepository: offlineRepository()),
+    );
     await tester.pumpAndSettle();
 
     expect(find.byType(PortfolioHomePage), findsOneWidget);
     expect(find.byType(PortfolioNavigation), findsOneWidget);
     expect(find.text('huzeyfa.dev', findRichText: true), findsWidgets);
     expect(find.text('Home'), findsWidgets);
-    expect(find.text('#hero'), findsOneWidget);
+    expect(find.text("Hi, I'm Huzeyfa Suleyman"), findsOneWidget);
   });
 
   testWidgets('wide layout shows desktop links and compact chrome on scroll', (
     tester,
   ) async {
+    disableMotion(tester);
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(1200, 800);
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     final semantics = tester.ensureSemantics();
 
-    await tester.pumpWidget(const PortfolioApp());
+    await tester.pumpWidget(
+      PortfolioApp(activityRepository: offlineRepository()),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Projects'), findsWidgets);
     expect(find.text('Experience'), findsWidgets);
     expect(find.byIcon(Icons.menu), findsNothing);
-    expect(find.bySemanticsLabel('Open analytics dashboard'), findsOneWidget);
-    expect(find.bySemanticsLabel('GitHub'), findsOneWidget);
-    expect(find.bySemanticsLabel('LinkedIn'), findsOneWidget);
-    expect(find.bySemanticsLabel('Switch to light mode'), findsOneWidget);
+    // Scope to the navigation: the activity tabs also label "GitHub".
+    Finder navLabel(String label) => find.descendant(
+      of: find.byType(PortfolioNavigation),
+      matching: find.bySemanticsLabel(label),
+    );
+    expect(navLabel('Open analytics dashboard'), findsOneWidget);
+    expect(navLabel('GitHub'), findsOneWidget);
+    expect(navLabel('LinkedIn'), findsOneWidget);
+    expect(navLabel('Switch to light mode'), findsOneWidget);
 
     // Scroll past the compact threshold (offset > 24).
     final scrollable = find.byType(Scrollable);
     await tester.drag(scrollable, const Offset(0, -120));
     await tester.pumpAndSettle();
 
-    expect(find.byType(CornerBrackets), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(PortfolioNavigation),
+        matching: find.byType(CornerBrackets),
+      ),
+      findsOneWidget,
+    );
     semantics.dispose();
   });
 
   testWidgets('md breakpoint switches from mobile pill to desktop links', (
     tester,
   ) async {
+    disableMotion(tester);
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(PortfolioTokens.bpMedium, 800);
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const PortfolioApp());
+    await tester.pumpWidget(
+      PortfolioApp(activityRepository: offlineRepository()),
+    );
     await tester.pumpAndSettle();
 
     // `hidden md:flex` links + `md:hidden` pill, matching the website.
@@ -70,12 +100,15 @@ void main() {
   testWidgets('narrow layout shows mobile pill and opens the sheet', (
     tester,
   ) async {
+    disableMotion(tester);
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(PortfolioTokens.bpMedium - 1, 800);
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const PortfolioApp());
+    await tester.pumpWidget(
+      PortfolioApp(activityRepository: offlineRepository()),
+    );
     await tester.pumpAndSettle();
 
     expect(find.byIcon(Icons.menu), findsOneWidget);
@@ -91,12 +124,15 @@ void main() {
   });
 
   testWidgets('tapping a desktop link scrolls to that section', (tester) async {
+    disableMotion(tester);
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(1200, 800);
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const PortfolioApp());
+    await tester.pumpWidget(
+      PortfolioApp(activityRepository: offlineRepository()),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Contact').first);
