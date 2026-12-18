@@ -5,6 +5,7 @@ import 'package:portfolio/core/theme/portfolio_motion.dart';
 import 'package:portfolio/core/theme/portfolio_tokens.dart';
 import 'package:portfolio/core/theme/portfolio_typography.dart';
 import 'package:portfolio/features/cp/cp_section.dart';
+import 'package:portfolio/features/experience/experience_section.dart';
 import 'package:portfolio/features/hero/activity/activity_repository.dart';
 import 'package:portfolio/features/hero/hero_section.dart';
 import 'package:portfolio/features/hero/widgets/live_clock.dart';
@@ -160,6 +161,9 @@ class _PortfolioHomePageState extends State<PortfolioHomePage> {
                     'cp' => CpSection(
                       key: _sectionKeys[link.id],
                       repository: _repository,
+                    ),
+                    'experience' => ExperienceSection(
+                      key: _sectionKeys[link.id],
                     ),
                     _ => _SectionPlaceholder(
                       key: _sectionKeys[link.id],

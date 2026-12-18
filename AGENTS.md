@@ -112,6 +112,13 @@ Competitive Programming files:
 * `lib/features/cp/charts/progress_line_chart.dart` — `LineChart` port
 * `lib/core/format/number_format.dart` — shared thousands grouping
 
+Experience files:
+
+* `lib/core/data/experience_data.dart` — work, education, and grouped certifications from `experience.tsx` (copy, links, image aspect ratios)
+* `lib/features/experience/experience_section.dart` — heading, Work/Education tab switcher (sequential `AnimatePresence mode="wait"` panel swap), timeline, entry cards, highlights, tech chips, certifications grid
+* `lib/features/experience/certificate_dialog.dart` — certificate lightbox (`showGeneralDialog`, fade + scale, close / barrier / Escape, Open full size + Verify credential links)
+* `assets/images/certifications/` — certificate images copied from the Next `public/` (registered in `pubspec.yaml`)
+
 Charts are CustomPainter ports of the Recharts output (no chart package). Chart geometry uses raw CSS pixels like Recharts props; card/heading text and spacing use `context.rem(...)`. One `ActivityRepository` is created in `PortfolioHomePage` and shared by Hero, ActivityTabs, and CP so each `/api/*` endpoint is fetched once.
 
 Client data:
